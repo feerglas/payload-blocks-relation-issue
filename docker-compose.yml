@@ -18,15 +18,17 @@ services:
 
   # Ensure your DATABASE_URI uses 'mongo' as the hostname ie. mongodb://mongo/my-db-name
   mongo:
-    image: mongo:latest
-    ports:
-      - '27017:27017'
-    command:
-      - --storageEngine=wiredTiger
+    image: mongodb/mongodb-community-server:8.0.12-ubi8
+    container_name: sagw-mongo
+    environment:
+      - MONGODB_INITDB_ROOT_USERNAME=user
+      - MONGODB_INITDB_ROOT_PASSWORD=pass
     volumes:
-      - data:/data/db
-    logging:
-      driver: none
+      - ./mongo-db-data:/data/db
+      - ./mongo.conf:/etc/mongo.conf:ro
+    ports:
+      - "27017:27017"
+    command: ["mongod", "--config", "/etc/mongo.conf"]
 
   # Uncomment the following to use postgres
   # postgres:

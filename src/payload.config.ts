@@ -5,8 +5,11 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Pages } from './collections/Pages'
+import { AltPages } from './collections/AltPages'
 import { Tenants } from './collections/Tenants'
 import Users from './collections/Users'
+import { Images } from './collections/Images'
+import { Documents } from './collections/Documents'
 import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
 import { isSuperAdmin } from './access/isSuperAdmin'
 import type { Config } from './payload-types'
@@ -16,19 +19,11 @@ import { seed } from './seed'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
- 
 export default buildConfig({
   admin: {
     user: 'users',
-    autoLogin:
-      {
-            email: 'foo@bar.com',
-            password: '1234',
-            prefillOnly: false,
-          }
-
   },
-  collections: [Pages, Users, Tenants],
+  collections: [Pages, Users, Tenants, Images, Documents, AltPages],
   db: mongooseAdapter({
     url: process.env.DATABASE_URI as string,
   }),
@@ -48,9 +43,10 @@ export default buildConfig({
   plugins: [
     multiTenantPlugin<Config>({
       collections: {
-        pages: {
-          isGlobal: true,
-        },
+        documents: {},
+        pages: {},
+        images: {},
+        altpages: {},
       },
       tenantField: {
         access: {

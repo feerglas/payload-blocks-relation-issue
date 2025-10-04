@@ -1,15 +1,14 @@
 import type { CollectionConfig } from 'payload'
-
-import { ensureUniqueSlug } from './hooks/ensureUniqueSlug'
-import { superAdminOrTenantAdminAccess } from '@/collections/Pages/access/superAdminOrTenantAdmin'
+import { ImageBlock } from '@/Blocks/ImageBlock'
+import { ImageAndDocumentBlock } from '@/Blocks/ImageAndDcoumentBlock'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
   access: {
-    create: superAdminOrTenantAdminAccess,
-    delete: superAdminOrTenantAdminAccess,
+    create: () => true,
+    delete: () => true,
     read: () => true,
-    update: superAdminOrTenantAdminAccess,
+    update: () => true,
   },
   admin: {
     useAsTitle: 'title',
@@ -23,10 +22,27 @@ export const Pages: CollectionConfig = {
       name: 'slug',
       type: 'text',
       defaultValue: 'home',
-      hooks: {
-        beforeValidate: [ensureUniqueSlug],
-      },
       index: true,
+    },
+    {
+      hasMany: true,
+      label: 'Select an image',
+      name: 'image',
+      relationTo: ['images'],
+      required: true,
+      type: 'relationship',
+    },
+    {
+      blocks: [ImageBlock],
+      label: 'Content',
+      name: 'contentImage',
+      type: 'blocks',
+    },
+    {
+      blocks: [ImageAndDocumentBlock],
+      label: 'Content',
+      name: 'contentImageAndDocument',
+      type: 'blocks',
     },
   ],
   versions: {
@@ -37,5 +53,5 @@ export const Pages: CollectionConfig = {
       schedulePublish: false,
     },
     maxPerDoc: 50,
-  }
+  },
 }
